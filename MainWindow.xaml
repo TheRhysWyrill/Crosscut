@@ -1,0 +1,1325 @@
+﻿<Window x:Class="CrossCut.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:controls="clr-namespace:CrossCut.Controls"
+        Title="CrossCut"
+        Height="900" Width="1500"
+        MinHeight="680" MinWidth="1080"
+        Background="{DynamicResource Bg}"
+        WindowStyle="None"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal">
+
+  <shell:WindowChrome.WindowChrome>
+    <shell:WindowChrome CaptionHeight="54" ResizeBorderThickness="6"
+                        GlassFrameThickness="0" CornerRadius="0" />
+  </shell:WindowChrome.WindowChrome>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition x:Name="TopRow" Height="54" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <!-- ============================================================ topbar -->
+    <Border x:Name="TopBar" Grid.Row="0" Background="{StaticResource TopbarBrush}"
+            BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <Button Grid.Column="0" Style="{StaticResource BtnGhost}" Click="OnAbout" Padding="0"
+                Height="54" VerticalAlignment="Stretch" HorizontalAlignment="Left"
+                ToolTip="About CrossCut" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+          <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+            <Border x:Name="BrandMark" Width="30" Height="30" CornerRadius="8"
+                    Background="{DynamicResource AccentGradient}">
+              <TextBlock Text="✕" FontSize="16" FontWeight="Bold"
+                         Foreground="{DynamicResource AccentInk}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+
+            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="CrossCut" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock x:Name="BrandProject" Text="" FontSize="13" Margin="7,0,0,0"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           MaxWidth="420" Foreground="{DynamicResource Dim}" />
+              </StackPanel>
+              <TextBlock Text="LOSSLESS VIDEO EDITOR" FontSize="10.5" Margin="0,1,0,0"
+                         Foreground="{DynamicResource Muted}" />
+            </StackPanel>
+          </StackPanel>
+        </Button>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                    Margin="0,0,0,0" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+          <Button Style="{StaticResource BtnPrimary}" Content="Open media" Click="OnOpenMedia"
+                  Margin="0,0,8,0" />
+
+          <Button Style="{StaticResource BtnGhost}" Click="OnSettings" Padding="0" Margin="0,0,2,0"
+                  ToolTip="FFmpeg status">
+            <Border Style="{StaticResource Pill}" Padding="10,0">
+              <StackPanel Orientation="Horizontal">
+                <Ellipse x:Name="ToolsDot" Width="7" Height="7" Fill="{DynamicResource Muted}"
+                         VerticalAlignment="Center" />
+                <TextBlock x:Name="ToolsLabel" Text="Checking FFmpeg…" FontSize="11.5"
+                           Margin="7,0,0,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Dim}" />
+              </StackPanel>
+            </Border>
+          </Button>
+
+          <Button Style="{StaticResource IconBtnBig}" Content="?" Click="OnShortcuts"
+                  ToolTip="Keyboard shortcuts (?)" />
+          <Button Style="{StaticResource IconBtnBig}" Content="⚙" Click="OnSettings"
+                  ToolTip="Settings" Margin="0,0,4,0" />
+
+          <StackPanel Orientation="Horizontal">
+            <Button Style="{StaticResource CaptionButton}" Content="—" Click="OnMinimise" ToolTip="Minimise" />
+            <Button x:Name="MaximiseButton" Style="{StaticResource CaptionButton}" Content="□"
+                    Click="OnMaximise" ToolTip="Maximise" />
+            <Button Style="{StaticResource CaptionButton}" Content="✕" Tag="close"
+                    Click="OnClose" ToolTip="Close" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ========================================================= workspace -->
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition x:Name="RailColumn" Width="234" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition x:Name="InspectColumn" Width="356" />
+      </Grid.ColumnDefinitions>
+
+      <!-- rail -->
+      <Border x:Name="RailPane" Grid.Column="0" Background="{DynamicResource Panel}"
+              BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <DockPanel Grid.Row="0" Margin="12,10,12,6">
+            <TextBlock Text="CLIPS" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Muted}"
+                       VerticalAlignment="Center" />
+            <Button Style="{StaticResource IconBtn}" Content="+" HorizontalAlignment="Right"
+                    Click="OnOpenMedia" ToolTip="Add a recording" />
+          </DockPanel>
+
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="6,0">
+            <StackPanel x:Name="ClipItems" />
+          </ScrollViewer>
+
+          <StackPanel x:Name="ClipEmpty" Grid.Row="2" Margin="14,18">
+            <TextBlock Text="Drop recordings here" FontSize="13" HorizontalAlignment="Center" />
+            <TextBlock Text="Each one is added to the end of the timeline. Nothing is copied or moved."
+                       Style="{StaticResource MutedText}" TextWrapping="Wrap" TextAlignment="Center"
+                       Margin="0,4,0,0" />
+          </StackPanel>
+
+          <Border Grid.Row="3" BorderBrush="{DynamicResource LineSoft}" BorderThickness="0,1,0,0"
+                  Padding="12,8">
+            <TextBlock x:Name="RailFoot" Style="{StaticResource MutedText}" TextWrapping="Wrap"
+                       Text="0 kept fragments across 0 clips · 0:00" />
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- stage -->
+      <Grid Grid.Column="1" Background="{DynamicResource Stage}">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" MinHeight="120" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Flat, not a radial glow: a large dark gradient bands badly on an
+             8-bit panel and the Electron player is a solid fill. -->
+        <Grid Grid.Row="0" Background="{DynamicResource Stage}" ClipToBounds="True">
+          <MediaElement x:Name="Preview"
+                        LoadedBehavior="Manual"
+                        UnloadedBehavior="Manual"
+                        ScrubbingEnabled="True"
+                        Stretch="Uniform"
+                        MediaOpened="OnMediaOpened"
+                        MouseLeftButtonDown="OnPreviewClick" />
+
+          <!-- A chosen track that is not the file's first is played from here
+               while the picture above stays muted. Never visible, never hit. -->
+          <MediaElement x:Name="AltAudio"
+                        LoadedBehavior="Manual"
+                        UnloadedBehavior="Manual"
+                        Width="0" Height="0" Opacity="0"
+                        IsHitTestVisible="False" />
+
+          <Border x:Name="CinemaHint" Visibility="Collapsed"
+                  HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,14,0"
+                  Background="#A6000000" CornerRadius="14" Padding="12,5" Panel.ZIndex="6"
+                  IsHitTestVisible="False">
+            <TextBlock Text="Cinema · Esc or F11 to exit" FontSize="11"
+                       Foreground="{DynamicResource Dim}" />
+          </Border>
+
+          <StackPanel x:Name="EmptyHint" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      MaxWidth="420">
+            <TextBlock Text="◫" FontSize="30" HorizontalAlignment="Center"
+                       Foreground="{DynamicResource Accent}" Opacity="0.75" Margin="0,0,0,6" />
+            <TextBlock Text="No clip loaded" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="Open a recording to start cutting. Everything runs locally through FFmpeg."
+                       Foreground="{DynamicResource Dim}" FontSize="12.5" TextWrapping="Wrap"
+                       TextAlignment="Center" Margin="0,6,0,0" />
+          </StackPanel>
+
+          <Button x:Name="OpenExternalButton" Style="{StaticResource BtnGhost}" Content="open in player"
+                  HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,8"
+                  FontSize="10.5" Foreground="{DynamicResource Muted}" Padding="4,2"
+                  Background="#66000000" Click="OnOpenInPlayer" Visibility="Collapsed" Panel.ZIndex="7"
+                  ToolTip="Open this recording in the system's default player" />
+        </Grid>
+
+        <!-- transport -->
+        <Border x:Name="TransportBar" Grid.Row="1" Height="48" Background="{DynamicResource Panel}"
+                BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,1">
+          <Grid Margin="12,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button Style="{StaticResource IconBtn}" Click="OnTransportStart"
+                      ToolTip="Start of the project (Home)">
+                <Path Data="M1,1 H2.8 V11 H1 Z M11,1 V11 L4,6 Z"
+                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      Width="12" Height="12" Stretch="Uniform" />
+              </Button>
+              <Button Style="{StaticResource IconBtn}" Click="OnClipStartClick"
+                      ToolTip="Start of this recording (Alt+Home)">
+                <Path Data="M9.8,1 H11 V11 H9.8 Z M8.4,5.1 H4.9 V2.3 L0.6,6 L4.9,9.7 V6.9 H8.4 Z"
+                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      Width="12" Height="12" Stretch="Uniform" />
+              </Button>
+              <Button Style="{StaticResource IconBtn}" Click="OnStepBack"
+                      ToolTip="Previous frame (,)">
+                <Path Data="M8.6,1.6 V10.4 L2,6 Z"
+                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      Width="11" Height="11" Stretch="Uniform" />
+              </Button>
+              <Button x:Name="PlayButton" Style="{StaticResource PlayButton}" Click="OnPlay"
+                      ToolTip="Play / pause (Space)" Margin="2,0">
+                <Grid Width="12" Height="12">
+                  <Path x:Name="PlayGlyph" Data="M2.6,1.4 V10.6 L10.6,6 Z"
+                        Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                        Stretch="Uniform" />
+                  <Path x:Name="PauseGlyph" Data="M2.4,1.8 H5 V10.2 H2.4 Z M7,1.8 H9.6 V10.2 H7 Z"
+                        Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                        Stretch="Uniform" Visibility="Collapsed" />
+                </Grid>
+              </Button>
+              <Button Style="{StaticResource IconBtn}" Click="OnStepForward"
+                      ToolTip="Next frame (.)">
+                <Path Data="M3.4,1.6 V10.4 L10,6 Z"
+                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      Width="11" Height="11" Stretch="Uniform" />
+              </Button>
+              <Button Style="{StaticResource IconBtn}" Click="OnClipEndClick"
+                      ToolTip="End of this recording (Alt+End)">
+                <Path Data="M1,1 H2.2 V11 H1 Z M3.6,5.1 H7.1 V2.3 L11.4,6 L7.1,9.7 V6.9 H3.6 Z"
+                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      Width="12" Height="12" Stretch="Uniform" />
+              </Button>
+              <Button Style="{StaticResource IconBtn}" Click="OnTransportEnd"
+                      ToolTip="End of the project (End)">
+                <Path Data="M9.2,1 H11 V11 H9.2 Z M1,1 V11 L8,6 Z"
+                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      Width="12" Height="12" Stretch="Uniform" />
+              </Button>
+              <Rectangle Width="1" Height="20" Fill="{DynamicResource Line}" Margin="6,0" />
+              <Button Style="{StaticResource IconBtn}" Click="OnClearSelection"
+                      ToolTip="Clear selection">
+                <Rectangle Width="9" Height="9" RadiusX="1.5" RadiusY="1.5" StrokeThickness="1.2"
+                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                           StrokeDashArray="1.5 1.5" />
+              </Button>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                        Margin="14,0,0,0">
+              <TextBlock x:Name="TimeLabel" Text="00:00:00:00" FontFamily="{DynamicResource MonoFont}"
+                         FontSize="15" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" />
+              <TextBlock x:Name="DurationLabel" Text="/ 00:00:00:00" FontFamily="{DynamicResource MonoFont}"
+                         FontSize="11" Foreground="{DynamicResource Muted}" Margin="7,0,0,0"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                        Margin="16,0,0,0">
+              <Button x:Name="MuteButton" Style="{StaticResource IconBtn}"
+                      Click="OnMute" ToolTip="Mute">
+                <Grid Width="14" Height="14">
+                  <Path Data="M1.4,5.2 H4 L7.4,2.2 V11.8 L4,8.8 H1.4 Z"
+                        Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                  <Path x:Name="VolumeWaves"
+                        Data="M9.1,4.7 A2.5,2.5 0 0 1 9.1,9.3 M11.2,2.7 A5.1,5.1 0 0 1 11.2,11.3"
+                        Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                        StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                  <Path x:Name="MuteGlyph" Data="M9.2,4.9 L12.6,8.3 M12.6,4.9 L9.2,8.3"
+                        Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                        StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                        Visibility="Collapsed" />
+                </Grid>
+              </Button>
+              <Slider x:Name="VolumeSlider" Width="76" Minimum="0" Maximum="1" Value="1"
+                      SmallChange="0.01" LargeChange="0.1" Margin="6,0,0,0"
+                      ValueChanged="OnVolumeChanged" ToolTip="Volume" />
+              <ComboBox x:Name="RateBox" Width="76" Margin="10,0,0,0" Height="26" FontSize="11"
+                        SelectionChanged="OnRateChanged" ToolTip="Playback speed" />
+            </StackPanel>
+
+            <Button x:Name="TrackButton" Grid.Column="3" Style="{StaticResource IconBtn}"
+                    HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed"
+                    Click="OnTrackClick" ToolTip="Audio track this recording previews with">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="🎙" FontSize="12" VerticalAlignment="Center" />
+                <TextBlock x:Name="TrackLabel" Text="1" FontSize="10.5" Margin="1,0,0,0"
+                           VerticalAlignment="Center" Foreground="{DynamicResource Dim}" />
+              </StackPanel>
+            </Button>
+
+            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button Style="{StaticResource IconBtn}" Content="⤢" Click="OnToggleCinema"
+                      ToolTip="Fullscreen preview (F11)" Margin="0,0,4,0" />
+              <TextBlock x:Name="KeepsLabel" Style="{StaticResource MutedText}" Text="keeps 00:00:00:00"
+                         VerticalAlignment="Center" />
+              <TextBlock x:Name="StatusLabel" Style="{StaticResource MutedText}" Text=""
+                         Margin="10,0,0,0" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" MaxWidth="260" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- timeline -->
+        <Border x:Name="TimelineBar" Grid.Row="2" Height="190" Background="{DynamicResource Panel}"
+                BorderBrush="{DynamicResource LineSoft}" BorderThickness="0,1,0,0">
+          <Grid>
+            <TextBlock x:Name="TimelineEmpty" Text="Open a recording to see the timeline"
+                       Foreground="{DynamicResource Muted}" FontSize="12.5"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Grid x:Name="TimelineBody" Visibility="Collapsed" Margin="0,6,0,0">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <controls:TimelineControl x:Name="Timeline" Grid.Row="0" Margin="10,0" Height="210" />
+
+            <Grid Grid.Row="1" Margin="10,6,10,2">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Button x:Name="RailBack" Style="{StaticResource IconBtn}" Content="‹" Width="18" Height="17"
+                      FontSize="12" Padding="0" Click="OnRailBack" ToolTip="Back one screen (Alt+←)" />
+              <controls:RailControl x:Name="ViewRail" Grid.Column="1" Margin="6,0" Height="17" />
+              <Button x:Name="RailForward" Grid.Column="2" Style="{StaticResource IconBtn}" Content="›" Width="18" Height="17"
+                      FontSize="12" Padding="0" Click="OnRailForward" ToolTip="Forward one screen (Alt+→)" />
+            </Grid>
+
+            <Grid Grid.Row="2" Margin="10,4,10,6">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="{DynamicResource Panel3}" BorderBrush="{DynamicResource Line}"
+                        BorderThickness="1" CornerRadius="7" Height="26" Padding="3,0">
+                  <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource IconBtn}" Content="+" Width="22" Height="22"
+                            Click="OnZoomIn" ToolTip="Zoom in (+)" />
+                    <Button Style="{StaticResource IconBtn}" Content="−" Width="22" Height="22"
+                            Click="OnZoomOut" ToolTip="Zoom out (−)" />
+                    <Button Style="{StaticResource IconBtn}" Content="Fit" Width="30" Height="22"
+                            FontSize="10" Click="OnZoomFit" ToolTip="Fit the whole project (0)" />
+                    <Button x:Name="ZoomMenuButton" Style="{StaticResource IconBtn}" Content="⋮"
+                            Width="20" Height="22" FontSize="12" Click="OnZoomMenuClick"
+                            ToolTip="Zoom levels">
+                      <Button.ContextMenu>
+                        <ContextMenu x:Name="ZoomMenu" Opened="OnZoomMenuOpened">
+                          <MenuItem Header="Reset zoom" Tag="fit" Click="OnZoomLevel" />
+                          <Separator />
+                          <MenuItem Header="5 minutes" Tag="300" Click="OnZoomLevel" IsCheckable="True" />
+                          <MenuItem Header="1 minute" Tag="60" Click="OnZoomLevel" IsCheckable="True" />
+                          <MenuItem Header="30 seconds" Tag="30" Click="OnZoomLevel" IsCheckable="True" />
+                          <MenuItem Header="15 seconds" Tag="15" Click="OnZoomLevel" IsCheckable="True" />
+                          <MenuItem Header="5 seconds" Tag="5" Click="OnZoomLevel" IsCheckable="True" />
+                          <MenuItem Header="1 second" Tag="1" Click="OnZoomLevel" IsCheckable="True" />
+                          <Separator />
+                          <MenuItem Header="Frame mode" Tag="frame" Click="OnZoomLevel" IsCheckable="True" />
+                        </ContextMenu>
+                      </Button.ContextMenu>
+                    </Button>
+                  </StackPanel>
+                </Border>
+                <TextBlock x:Name="ZoomSpanLabel" Style="{StaticResource MonoText}" Margin="8,0,0,0"
+                           VerticalAlignment="Center" Text="" />
+                <TextBlock x:Name="ZoomStartLabel" Style="{StaticResource MonoText}" Margin="8,0,0,0"
+                           VerticalAlignment="Center" Text="" Foreground="{DynamicResource Muted}" />
+                <TextBlock x:Name="WaveStateLabel" Margin="8,0,0,0" VerticalAlignment="Center"
+                           FontSize="10.5" Text="" Visibility="Collapsed" Foreground="{DynamicResource Muted}" />
+                <Button x:Name="WaveBuildButton" Style="{StaticResource BtnGhost}" Content="build full waveform"
+                        FontSize="10.5" Height="18" Padding="6,0" Margin="8,0,0,0"
+                        VerticalAlignment="Center" Click="OnBuildWaveform" Visibility="Collapsed"
+                        Foreground="{DynamicResource Accent}"
+                        ToolTip="Decode the whole file once in the background" />
+              </StackPanel>
+              <Border Grid.Column="1" Background="{DynamicResource Panel3}" BorderBrush="{DynamicResource Line}"
+                      BorderThickness="1" CornerRadius="7" Height="26" Padding="9,0" Margin="12,0,0,0">
+                <CheckBox x:Name="SnapBox" Content="snap" IsChecked="True" FontSize="11"
+                          VerticalAlignment="Center" Checked="OnSnapChanged" Unchecked="OnSnapChanged"
+                          ToolTip="Snap dragged markers to keyframes and the playhead" />
+              </Border>
+            </Grid>
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- inspector -->
+      <Border x:Name="InspectorPane" Grid.Column="2" Background="{DynamicResource Panel}"
+              BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+
+          <Border Grid.Row="0" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1"
+                  Padding="6,0">
+            <DockPanel>
+              <StackPanel Orientation="Horizontal">
+                <Button x:Name="TabCuts" Style="{StaticResource TabButton}" Content="Cuts"
+                        Tag="active" Click="OnTabClick" ClickMode="Press" />
+                <Button x:Name="TabProjects" Style="{StaticResource TabButton}" Content="Projects"
+                        Click="OnTabClick" ClickMode="Press" />
+                <Button x:Name="TabExport" Style="{StaticResource TabButton}" Content="Export"
+                        Click="OnTabClick" ClickMode="Press" />
+                <Button x:Name="TabHighlights" Style="{StaticResource TabButton}" Content="Highlights"
+                        Click="OnTabClick" ClickMode="Press" />
+              </StackPanel>
+
+              <Button x:Name="MoreButton" Style="{StaticResource TabButton}" Content="More ▾"
+                      HorizontalAlignment="Right" ClickMode="Press" Click="OnMoreButtonClick">
+                <Button.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="Convert" Tag="convert" Click="OnMoreClick" />
+                    <MenuItem Header="Join" Tag="join" Click="OnMoreClick" />
+                    <MenuItem Header="Analyse" Tag="analyze" Click="OnMoreClick" />
+                    <MenuItem Header="Sync" Tag="sync" Click="OnMoreClick" />
+                  </ContextMenu>
+                </Button.ContextMenu>
+              </Button>
+            </DockPanel>
+          </Border>
+
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid>
+
+              <!-- Cuts -->
+              <StackPanel x:Name="CutsView" Margin="12">
+
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0">
+                    <TextBlock x:Name="ProjectHeading" Text="Cuts" FontSize="13" FontWeight="SemiBold" />
+                    <TextBlock x:Name="FragmentSummary" Style="{StaticResource MutedText}"
+                               Margin="0,2,0,0" TextWrapping="Wrap"
+                               Text="0 fragments · 0 markers · keeps 00:00:00:00 of 00:00:00:00" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
+                              VerticalAlignment="Top" Margin="8,0,0,0">
+                    <Button Style="{StaticResource IconBtn}" Content="↶" Click="OnUndoClick"
+                            ToolTip="Undo (Ctrl+Z)" />
+                    <Button Style="{StaticResource IconBtn}" Content="↷" Click="OnRedoClick"
+                            ToolTip="Redo (Ctrl+Y / Ctrl+Shift+Z)" />
+                  </StackPanel>
+                </Grid>
+
+                <controls:FlexRow x:Name="PrimaryRow" Margin="0,12,0,0" Gap="5">
+                  <Button Style="{StaticResource BtnPrimary}"
+                          Click="OnAddMarker" ToolTip="Add a marker at the playhead (M)" Height="26"
+                          FontSize="11.5" Padding="6,0">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="Add marker" FontSize="11.5" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource AccentInk}" />
+                      <Border Style="{StaticResource Kbd}" Margin="4,0,0,0" Background="#1F1B1206"
+                              BorderBrush="#33FFE3BA">
+                        <TextBlock Text="M" Style="{StaticResource KbdText}"
+                                   Foreground="{DynamicResource AccentInk}" />
+                      </Border>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="CutOutButton" Style="{StaticResource BtnSm}"
+                          Click="OnCut" ToolTip="Cut out the selected fragment (D)"
+                          FontSize="11.5" Padding="6,0" Height="26">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="Cut out" FontSize="11.5" />
+                      <Border Style="{StaticResource Kbd}" Margin="4,0,0,0">
+                        <TextBlock Text="D" Style="{StaticResource KbdText}" />
+                      </Border>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="KeepButton" Style="{StaticResource BtnSm}"
+                          Click="OnKeep" ToolTip="Keep the selected fragment (S)"
+                          FontSize="11.5" Padding="6,0" Height="26">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="Keep" FontSize="11.5" />
+                      <Border Style="{StaticResource Kbd}" Margin="4,0,0,0">
+                        <TextBlock Text="S" Style="{StaticResource KbdText}" />
+                      </Border>
+                    </StackPanel>
+                  </Button>
+                </controls:FlexRow>
+
+                <WrapPanel Margin="0,4,0,0">
+                  <Button x:Name="CutPreviousButton" Style="{StaticResource BtnXsGhost}"
+                          Content="Cut previous" Margin="0,0,3,3" IsEnabled="False"
+                          Click="OnCutPreviousClick" ToolTip="Cut out the previous fragment (F)" />
+                  <Button x:Name="InvertButton" Style="{StaticResource BtnXsGhost}" Margin="0,0,3,3"
+                          Click="OnInvert" ToolTip="Keep what is cut, cut what is kept (I)">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="Invert" FontSize="11" />
+                      <Border Style="{StaticResource Kbd}" Margin="4,0,0,0">
+                        <TextBlock Text="I" Style="{StaticResource KbdText}" />
+                      </Border>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="DeleteMarkerButton" Style="{StaticResource BtnXsGhost}"
+                          Content="Delete marker" Margin="0,0,3,3" IsEnabled="False"
+                          Click="OnDeleteMarker" ToolTip="Delete the selected marker, joining the two fragments (Delete)" />
+                  <Button x:Name="ClearMarkersButton" Style="{StaticResource BtnXsGhost}"
+                          Content="Clear markers" Margin="0,0,3,3" IsEnabled="False"
+                          Click="OnClearMarkers" ToolTip="Remove every marker (Ctrl+C)" />
+                  <Button Style="{StaticResource BtnXsGhost}" Content="Reset" Margin="0,0,3,3"
+                          Click="OnResetCuts" ToolTip="Back to one fragment covering the whole clip" />
+                </WrapPanel>
+
+                <TextBlock Text="TRIM" Style="{StaticResource SectionHeading}" Margin="0,16,0,0" />
+                <WrapPanel Margin="0,6,0,0">
+                  <Button Style="{StaticResource BtnXsGhost}" Content="Trim start" Margin="0,0,3,3"
+                          Click="OnTrimStart" ToolTip="Cut everything before the playhead" />
+                  <Button Style="{StaticResource BtnXsGhost}" Content="Trim end" Margin="0,0,3,3"
+                          Click="OnTrimEnd" ToolTip="Cut everything after the playhead" />
+                </WrapPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                  <TextBlock Text="Divide into" Style="{StaticResource MutedText}"
+                             VerticalAlignment="Center" />
+                  <TextBox x:Name="TrimPartsBox" Width="54" Height="24" Text="4" Margin="8,0"
+                           TextAlignment="Center" />
+                  <Button Style="{StaticResource BtnXs}" Content="equal parts" Margin="6,0,0,0"
+                          Click="OnDivideClick" ToolTip="Split into N fragments of equal length" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource HintText}" Margin="0,8,0,0"
+                           Text="Dividing places markers; export “Separate files” to write those parts out." />
+
+                <TextBlock Text="FRAGMENTS" Style="{StaticResource SectionHeading}" Margin="0,18,0,0" />
+                <StackPanel x:Name="FragmentList" Margin="0,8,0,0" />
+              </StackPanel>
+
+              <!-- Projects -->
+              <StackPanel x:Name="ProjectsView" Margin="12" Visibility="Collapsed">
+
+                <StackPanel>
+                  <TextBlock Text="CURRENT PROJECT" Style="{StaticResource SectionHeading}" />
+                  <TextBlock x:Name="ProjectEmpty" Style="{StaticResource HintText}" Margin="0,8,0,0"
+                             Text="Open a clip to save it as a project." />
+
+                  <StackPanel x:Name="ProjectSaveBox" Visibility="Collapsed" Margin="0,8,0,0">
+                    <TextBlock Text="Name" Style="{StaticResource DimText}" />
+                    <TextBox x:Name="ProjectNameBox" Margin="0,4,0,0" />
+                    <TextBlock x:Name="ProjectSaveHint" Style="{StaticResource HintText}" Margin="0,8,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                      <Button x:Name="ProjectSaveButton" Style="{StaticResource BtnPrimary}" Content="Save project"
+                              Height="26" FontSize="12" Padding="9,0" Click="OnSaveProjectClick" />
+                      <Button x:Name="ProjectCopyButton" Style="{StaticResource BtnSm}" Content="Save as copy"
+                              Margin="6,0,0,0" Visibility="Collapsed" Click="OnSaveProjectCopy" />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+
+                <StackPanel Margin="0,18,0,0">
+                  <TextBlock Text="SAVED PROJECTS" Style="{StaticResource SectionHeading}" />
+                  <TextBlock x:Name="ProjectListEmpty" Style="{StaticResource HintText}" Margin="0,6,0,0"
+                             Text="Nothing saved yet. A saved project holds its cut list, audio choice and export settings." />
+                  <StackPanel x:Name="ProjectItems" Margin="0,6,0,0" />
+                </StackPanel>
+
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="0,18,0,0"
+                        Padding="0,12,0,0">
+                  <StackPanel>
+                    <TextBlock x:Name="ProjectSelection" Style="{StaticResource SmallText}"
+                               Text="0 selected · 0:00 to process" />
+                    <CheckBox x:Name="ProjectStartBox" Content="Start processing immediately"
+                              IsChecked="True" Margin="0,8,0,0" />
+                    <Button x:Name="ProjectQueueButton" Style="{StaticResource BtnPrimary}"
+                            Content="Add to batch" IsEnabled="False" Height="36" Margin="0,10,0,0"
+                            Click="OnQueueProjects" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+              <!-- Export -->
+              <StackPanel x:Name="ExportView" Margin="12" Visibility="Collapsed">
+
+                <TextBlock x:Name="ExportEmpty" Style="{StaticResource HintText}" Margin="16,26,16,0"
+                           Foreground="{DynamicResource Dim}" TextAlignment="Center"
+                           Text="Open a clip to set up an export." />
+
+                <StackPanel x:Name="ExportBody" Visibility="Collapsed">
+
+                  <TextBlock Text="CUT MODE" Style="{StaticResource SectionHeading}" />
+                  <StackPanel Margin="0,8,0,0">
+                    <Button x:Name="ModeLossless" Style="{StaticResource ModeBtn}" Tag="active"
+                            Click="OnModePick">
+                      <StackPanel>
+                        <TextBlock x:Name="ModeLosslessLabel" Text="Lossless copy" Style="{StaticResource ModeLabel}" />
+                        <TextBlock Style="{StaticResource ModeBlurb}" Margin="0,2,0,0"
+                                   Text="Streams are copied, never re-encoded. Instant, exact quality, cuts land on keyframes." />
+                      </StackPanel>
+                    </Button>
+                    <Button x:Name="ModeSmart" Style="{StaticResource ModeBtn}" Margin="0,5,0,0"
+                            Click="OnModePick">
+                      <StackPanel>
+                        <TextBlock x:Name="ModeSmartLabel" Text="Smart render" Style="{StaticResource ModeLabel}" />
+                        <TextBlock Style="{StaticResource ModeBlurb}" Margin="0,2,0,0"
+                                   Text="Copy everywhere it can, re-encode only the cuts that fall inside a GOP. Frame accurate, still fast." />
+                      </StackPanel>
+                    </Button>
+                    <Button x:Name="ModeEncode" Style="{StaticResource ModeBtn}" Margin="0,5,0,0"
+                            Click="OnModePick">
+                      <StackPanel>
+                        <TextBlock x:Name="ModeEncodeLabel" Text="Re-encode" Style="{StaticResource ModeLabel}" />
+                        <TextBlock Style="{StaticResource ModeBlurb}" Margin="0,2,0,0"
+                                   Text="Every frame is encoded with the chosen format. Use when you need a new codec or exact cuts." />
+                      </StackPanel>
+                    </Button>
+                  </StackPanel>
+
+                  <TextBlock x:Name="HdrWarning" Style="{StaticResource HintText}" Margin="0,8,0,0"
+                             Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Visibility="Collapsed" />
+                  <TextBlock x:Name="LosslessHint" Style="{StaticResource HintText}" Margin="0,8,0,0"
+                             TextWrapping="Wrap"
+                             Text="Lossless cuts only land exactly on keyframes. Use Snap to keyframes in the Cuts panel to see where those are, or pick Smart render for frame-accurate cuts." />
+
+                  <TextBlock Text="OUTPUT" Style="{StaticResource SectionHeading}" Margin="0,18,0,0" />
+                  <Border Background="{DynamicResource Panel3}" BorderBrush="{DynamicResource Line}"
+                          BorderThickness="1" CornerRadius="7" Padding="2" Margin="0,8,0,0">
+                    <UniformGrid Columns="2">
+                      <Button x:Name="OutputSeparate" Style="{StaticResource SegBtn}" Content="Separate files"
+                              Click="OnOutputPick" />
+                      <Button x:Name="OutputSingle" Style="{StaticResource SegBtn}" Content="One merged file"
+                              Tag="active" Click="OnOutputPick" />
+                    </UniformGrid>
+                  </Border>
+                  <TextBlock x:Name="OutputHint" Style="{StaticResource HintText}" Margin="0,8,0,0"
+                             TextWrapping="Wrap" />
+                  <CheckBox x:Name="FaststartBox" Margin="0,8,0,0"
+                            ToolTip="Move the MP4 index to the front so a browser can start playing before the file is downloaded"
+                            Checked="OnExportOptionChanged" Unchecked="OnExportOptionChanged">
+                    <TextBlock Text="Faststart — index at the front for instant web playback"
+                               TextWrapping="Wrap" />
+                  </CheckBox>
+                  <TextBlock Style="{StaticResource HintText}" Margin="0,8,0,0" TextWrapping="Wrap"
+                             Text="Leave this off for long recordings: it rewrites the whole MP4 once more after the export, which roughly doubles the time. YouTube does not need it." />
+
+                  <TextBlock Text="CUT TRANSITIONS" Style="{StaticResource SectionHeading}" Margin="0,18,0,0" />
+                  <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="TransitionBox" Grid.Column="0" Height="26" Margin="0,0,3,0"
+                              SelectionChanged="OnExportOptionChanged" />
+                    <ComboBox x:Name="ScopeBox" Grid.Column="1" Height="26" Margin="3,0"
+                              SelectionChanged="OnExportOptionChanged" />
+                    <ComboBox x:Name="TransitionSecondsBox" Grid.Column="2" Height="26" Margin="3,0,0,0"
+                              SelectionChanged="OnExportOptionChanged" />
+                  </Grid>
+                  <TextBlock x:Name="TransitionHint" Style="{StaticResource HintText}" Margin="0,8,0,0"
+                             TextWrapping="Wrap" />
+
+                  <StackPanel x:Name="AudioSection" Margin="0,18,0,0">
+                    <TextBlock Text="AUDIO" Style="{StaticResource SectionHeading}" />
+                    <ComboBox x:Name="AudioBox" Margin="0,8,0,0" Height="26"
+                              SelectionChanged="OnAudioChanged" />
+                    <TextBlock x:Name="AudioHint" Style="{StaticResource HintText}" Margin="0,8,0,0"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+
+                  <StackPanel x:Name="FormatSection" Margin="0,18,0,0">
+                    <TextBlock Text="FORMAT" Style="{StaticResource SectionHeading}" />
+                    <controls:PresetPicker x:Name="ExportPreset" Margin="0,8,0,0" />
+                  </StackPanel>
+
+                  <StackPanel x:Name="ContainerSection" Margin="0,18,0,0">
+                    <TextBlock Text="CONTAINER" Style="{StaticResource SectionHeading}" />
+                    <ComboBox x:Name="ContainerBox" Margin="0,8,0,0" Height="26"
+                              SelectionChanged="OnExportOptionChanged" />
+                    <TextBlock x:Name="ContainerHint" Style="{StaticResource HintText}" Margin="0,8,0,0"
+                               TextWrapping="Wrap"
+                               Text="Stream copy can only target a container that accepts the original codecs. When several recordings are joined, this picks MP4 whenever the codecs allow it (H.264/HEVC + AAC) and only falls back to MKV when they do not." />
+                    <CheckBox x:Name="KeepExtrasBox" Margin="0,8,0,0"
+                              ToolTip="Carry subtitle tracks and add chapter marks for the kept fragments"
+                              Checked="OnExportOptionChanged" Unchecked="OnExportOptionChanged">
+                      <TextBlock Text="Keep subtitles, add chapters" TextWrapping="Wrap" />
+                    </CheckBox>
+                    <TextBlock x:Name="KeepExtrasHint" Style="{StaticResource HintText}" Margin="0,8,0,0"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+
+                  <TextBlock Text="SLICING" Style="{StaticResource SectionHeading}" Margin="0,18,0,0" />
+                  <ComboBox x:Name="SliceBox" Margin="0,8,0,0" Height="26"
+                            SelectionChanged="OnSliceChanged" />
+                  <StackPanel x:Name="SlicePartsRow" Orientation="Horizontal" Margin="0,8,0,0"
+                              Visibility="Collapsed">
+                    <TextBlock Text="Number of parts" Style="{StaticResource DimText}" VerticalAlignment="Center" />
+                    <TextBox x:Name="SlicePartsBox" Width="64" Height="26" Text="4" Margin="8,0,0,0"
+                             TextAlignment="Center" TextChanged="OnExportOptionChanged" />
+                  </StackPanel>
+                  <StackPanel x:Name="SliceMinutesRow" Orientation="Horizontal" Margin="0,8,0,0"
+                              Visibility="Collapsed">
+                    <TextBlock Text="Minutes per part" Style="{StaticResource DimText}" VerticalAlignment="Center" />
+                    <TextBox x:Name="SliceMinutesBox" Width="64" Height="26" Text="120" Margin="8,0,0,0"
+                             TextAlignment="Center" TextChanged="OnExportOptionChanged" />
+                  </StackPanel>
+                  <TextBlock x:Name="SliceHint" Style="{StaticResource HintText}" Margin="0,8,0,0"
+                             TextWrapping="Wrap" Visibility="Collapsed" />
+
+                  <TextBlock Text="NAMING &amp; DESTINATION" Style="{StaticResource SectionHeading}" Margin="0,18,0,0" />
+                  <TextBlock Text="File name pattern" Style="{StaticResource DimText}" Margin="0,8,0,0" />
+                  <TextBox x:Name="TemplateBox" Height="26" Text="{}{name}" Margin="0,4,0,0"
+                           TextChanged="OnExportOptionChanged" />
+                  <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                             Text="Tokens: {name} {label} {index} {start} {end}" />
+                  <TextBlock x:Name="NameHint" Style="{StaticResource HintText}" Margin="0,4,0,0"
+                             TextWrapping="Wrap" />
+                  <TextBlock Text="Folder" Style="{StaticResource DimText}" Margin="0,8,0,0" />
+                  <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="OutDirBox" Grid.Column="0" Height="26"
+                             TextChanged="OnExportOptionChanged" />
+                    <Button Grid.Column="1" Style="{StaticResource BtnSm}" Content="Browse"
+                            Margin="6,0,0,0" Click="OnBrowseOutDir" />
+                  </Grid>
+                  <CheckBox x:Name="OverwriteBox" Margin="0,8,0,0"
+                            ToolTip="Write over a file that already has this name instead of adding (2) to it"
+                            Checked="OnExportOptionChanged" Unchecked="OnExportOptionChanged">
+                    <TextBlock Text="Overwrite files with the same name" TextWrapping="Wrap" />
+                  </CheckBox>
+
+                  <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"
+                          Margin="0,18,0,0" Padding="0,12,0,0">
+                    <StackPanel>
+                      <TextBlock x:Name="ExportSummary" FontSize="12" TextWrapping="Wrap" />
+                      <TextBlock x:Name="ExportModeBlurb" Style="{StaticResource HintText}"
+                                 Margin="0,4,0,0" TextWrapping="Wrap" />
+                      <CheckBox x:Name="StartNowBox" Content="Start processing immediately"
+                                IsChecked="True" Margin="0,8,0,0" />
+                      <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Style="{StaticResource BtnSm}" Content="Save preset" Click="OnSavePreset" />
+                        <Button Style="{StaticResource BtnSm}" Content="Load preset" Margin="6,0,0,0"
+                                Click="OnLoadPreset" />
+                      </StackPanel>
+                      <Button Style="{StaticResource BtnPrimary}" Content="Add to queue" Height="36"
+                              Margin="0,10,0,0" Click="OnAddToQueue" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </StackPanel>
+
+              <!-- Highlights -->
+              <StackPanel x:Name="HighlightsView" Margin="12" Visibility="Collapsed">
+
+                <TextBlock x:Name="HighlightEmpty" Style="{StaticResource HintText}" Margin="16,26,16,0"
+                           Foreground="{DynamicResource Dim}" TextAlignment="Center"
+                           Text="Open a recording to pull Shorts out of it." />
+
+                <StackPanel x:Name="HighlightBody">
+
+                  <StackPanel>
+                    <TextBlock Text="HIGHLIGHTS" Style="{StaticResource SectionHeading}" />
+                    <TextBlock Style="{StaticResource HintText}" Margin="0,8,0,0"
+                               Text="Reads the recording once and finds 20–60 second windows worth posting on their own. Repeated frames give the framerate the game actually held, so rock-solid stretches and shaky ones both surface." />
+
+                    <StackPanel x:Name="HighlightLayouts" Margin="0,8,0,0">
+                      <Button x:Name="HighlightFit" Style="{StaticResource ModeBtn}" Tag="active"
+                              Click="OnHighlightLayout">
+                        <StackPanel>
+                          <TextBlock x:Name="HighlightFitLabel" Text="Fit" Style="{StaticResource ModeLabel}" />
+                          <TextBlock Style="{StaticResource ModeBlurb}" Margin="0,2,0,0"
+                                     Text="Whole frame at full width, blurred fill above and below. Nothing is cropped away." />
+                        </StackPanel>
+                      </Button>
+                      <Button x:Name="HighlightCrop" Style="{StaticResource ModeBtn}" Margin="0,5,0,0"
+                              Click="OnHighlightLayout">
+                        <StackPanel>
+                          <TextBlock x:Name="HighlightCropLabel" Text="Crop" Style="{StaticResource ModeLabel}" />
+                          <TextBlock Style="{StaticResource ModeBlurb}" Margin="0,2,0,0"
+                                     Text="Fills the frame edge to edge. Loses both side thirds, including the outer HUD." />
+                        </StackPanel>
+                      </Button>
+                    </StackPanel>
+
+                    <Button x:Name="HighlightScanBtn" Style="{StaticResource BtnPrimary}"
+                            Content="Scan this recording" Height="30" Margin="0,8,0,0"
+                            Click="OnScanHighlights" />
+
+                    <Button x:Name="HighlightRescanBtn" Style="{StaticResource BtnGhost}"
+                            Content="Ignore the cached scan and read the file again"
+                            Margin="0,6,0,0" Visibility="Collapsed" Click="OnRescanHighlights" />
+
+                    <TextBlock x:Name="HighlightError" Style="{StaticResource HintText}" Margin="0,8,0,0"
+                               Foreground="{DynamicResource Err}" Visibility="Collapsed" />
+                  </StackPanel>
+
+                  <StackPanel x:Name="HighlightResults" Visibility="Collapsed" Margin="0,18,0,0">
+                    <DockPanel>
+                      <TextBlock x:Name="HighlightFound" Style="{StaticResource SectionHeading}"
+                                 VerticalAlignment="Center" />
+                      <Button x:Name="HighlightLogBtn" DockPanel.Dock="Right" HorizontalAlignment="Right"
+                              Style="{StaticResource BtnXs}" Content="Log" Click="OnHighlightLog" />
+                    </DockPanel>
+
+                    <Grid x:Name="HighlightStats" Margin="0,8,0,0" />
+
+                    <TextBlock x:Name="HighlightFrozen" Style="{StaticResource HintText}"
+                               Margin="0,8,0,0" />
+                    <TextBlock x:Name="HighlightNone" Style="{StaticResource HintText}"
+                               Margin="0,8,0,0" Visibility="Collapsed"
+                               Text="Nothing stood out: the recording held one steady framerate with no clear dips or stutters. Trim a window by hand instead." />
+
+                    <StackPanel x:Name="HighlightGroups" Margin="0,6,0,0" />
+
+                    <StackPanel x:Name="HighlightActions" Margin="0,12,0,0" Visibility="Collapsed">
+                      <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource BtnXs}" Content="All" Click="OnHighlightAll" />
+                        <Button Style="{StaticResource BtnXs}" Content="None" Margin="6,0,0,0"
+                                Click="OnHighlightNone" />
+                        <TextBlock x:Name="HighlightCount" Style="{StaticResource MutedText}"
+                                   Margin="8,0,0,0" VerticalAlignment="Center" />
+                      </StackPanel>
+
+                      <Button x:Name="HighlightExportBtn" Style="{StaticResource BtnPrimary}" Height="32"
+                              Margin="0,10,0,0" Click="OnExportShorts" />
+                      <TextBlock x:Name="HighlightExportHint" Style="{StaticResource HintText}"
+                                 Margin="0,6,0,0" />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+              <!-- Analyse -->
+              <StackPanel x:Name="AnalyzeView" Margin="12" Visibility="Collapsed">
+
+                <TextBlock x:Name="AnalyzeEmpty" Style="{StaticResource HintText}" Margin="16,26,16,0"
+                           Foreground="{DynamicResource Dim}" TextAlignment="Center"
+                           Text="Open a clip to analyse it." />
+
+                <StackPanel x:Name="AnalyzeBody" Visibility="Collapsed">
+
+                  <StackPanel>
+                    <TextBlock Text="DETECT" Style="{StaticResource SectionHeading}" />
+                    <StackPanel Margin="0,8,0,0">
+                      <Button x:Name="AnalyzeSilence" Style="{StaticResource ModeBtn}" Tag="active"
+                              Click="OnAnalyzeKind">
+                        <StackPanel>
+                          <TextBlock x:Name="AnalyzeSilenceLabel" Text="Silence" Style="{StaticResource ModeLabel}" />
+                          <TextBlock Style="{StaticResource ModeBlurb}" Margin="0,2,0,0"
+                                     Text="Find quiet stretches — good for trimming dead air and cutting breaks." />
+                        </StackPanel>
+                      </Button>
+                      <Button x:Name="AnalyzeBlack" Style="{StaticResource ModeBtn}" Margin="0,5,0,0"
+                              Click="OnAnalyzeKind">
+                        <StackPanel>
+                          <TextBlock x:Name="AnalyzeBlackLabel" Text="Black frames" Style="{StaticResource ModeLabel}" />
+                          <TextBlock Style="{StaticResource ModeBlurb}" Margin="0,2,0,0"
+                                     Text="Find black spans, usually ad breaks or scene separators." />
+                        </StackPanel>
+                      </Button>
+                      <Button x:Name="AnalyzeScene" Style="{StaticResource ModeBtn}" Margin="0,5,0,0"
+                              Click="OnAnalyzeKind">
+                        <StackPanel>
+                          <TextBlock x:Name="AnalyzeSceneLabel" Text="Scene changes" Style="{StaticResource ModeLabel}" />
+                          <TextBlock Style="{StaticResource ModeBlurb}" Margin="0,2,0,0"
+                                     Text="Find hard cuts so you can split a long recording into chapters." />
+                        </StackPanel>
+                      </Button>
+                    </StackPanel>
+
+                    <StackPanel x:Name="AnalyzeSilenceFields" Margin="0,8,0,0">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="10" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                          <TextBlock Text="Noise floor" Style="{StaticResource DimText}" />
+                          <ComboBox x:Name="AnalyzeNoiseBox" Margin="0,4,0,0" Height="26" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                          <TextBlock Text="Minimum length" Style="{StaticResource DimText}" />
+                          <ComboBox x:Name="AnalyzeMinSilenceBox" Margin="0,4,0,0" Height="26" />
+                        </StackPanel>
+                      </Grid>
+                    </StackPanel>
+
+                    <StackPanel x:Name="AnalyzeBlackFields" Margin="0,8,0,0" Visibility="Collapsed">
+                      <TextBlock Text="Minimum length" Style="{StaticResource DimText}" />
+                      <ComboBox x:Name="AnalyzeMinBlackBox" Margin="0,4,0,0" Height="26" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="AnalyzeSceneFields" Margin="0,8,0,0" Visibility="Collapsed">
+                      <DockPanel>
+                        <TextBlock Text="Sensitivity" Style="{StaticResource DimText}" />
+                        <TextBlock x:Name="AnalyzeSensitivityValue" Style="{StaticResource MonoText}"
+                                   HorizontalAlignment="Right" Text="0.35" />
+                      </DockPanel>
+                      <Slider x:Name="AnalyzeSensitivity" Minimum="0.1" Maximum="0.8" Value="0.35"
+                              TickFrequency="0.05" IsSnapToTickEnabled="True" Margin="0,4,0,0"
+                              ValueChanged="OnAnalyzeSensitivity" />
+                      <TextBlock Style="{StaticResource HintText}" Margin="0,4,0,0" Text="Lower finds more cuts." />
+                    </StackPanel>
+
+                    <Button x:Name="AnalyzeRunButton" Style="{StaticResource BtnPrimary}" Height="30"
+                            Margin="0,8,0,0" Content="Analyse silence" Click="OnAnalyzeRun" />
+                    <TextBlock x:Name="AnalyzeError" Style="{StaticResource HintText}" Margin="0,8,0,0"
+                               Foreground="{DynamicResource Err}" Visibility="Collapsed" TextWrapping="Wrap" />
+                  </StackPanel>
+
+                  <StackPanel x:Name="AnalyzeResults" Visibility="Collapsed" Margin="0,18,0,0">
+                    <DockPanel>
+                      <TextBlock Text="RESULTS" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
+                      <Button DockPanel.Dock="Right" HorizontalAlignment="Right"
+                              Style="{StaticResource BtnXs}" Content="Log" Click="OnAnalyzeLog" />
+                    </DockPanel>
+
+                    <Grid x:Name="AnalyzeCounts" Margin="0,8,0,0" />
+
+                    <StackPanel x:Name="AnalyzeSpeechActions" Visibility="Collapsed" Margin="0,8,0,0">
+                      <Button Style="{StaticResource Btn}" Content="Keep speech only (drop every silence)"
+                              Margin="0,0,0,6" Click="OnKeepSpeech" />
+                      <Button Style="{StaticResource Btn}" Content="Trim head and tail only"
+                              Margin="0,0,0,6" Click="OnTrimToSpeech" />
+                      <Button Style="{StaticResource BtnGhost}" Content="Mark silences as cuts instead"
+                              Click="OnMarkSilences" />
+                      <TextBlock x:Name="AnalyzeSpeechHint" Style="{StaticResource HintText}"
+                                 Margin="0,8,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="AnalyzeBlackActions" Visibility="Collapsed" Margin="0,8,0,0">
+                      <Button Style="{StaticResource Btn}" Content="Remove black spans"
+                              Margin="0,0,0,6" Click="OnRemoveBlack" />
+                      <Button Style="{StaticResource BtnGhost}" Content="Mark black spans as cuts"
+                              Click="OnMarkBlack" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="AnalyzeSceneActions" Visibility="Collapsed" Margin="0,8,0,0">
+                      <Button x:Name="AnalyzeChaptersButton" Style="{StaticResource Btn}"
+                              Content="Split into chapters" Click="OnSplitChapters" />
+                      <TextBlock Style="{StaticResource HintText}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                 Text="Chapters become separate cuts you can export in one batch." />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+              <!-- Convert -->
+              <StackPanel x:Name="ConvertView" Margin="12" Visibility="Collapsed">
+
+                <StackPanel>
+                  <DockPanel>
+                    <TextBlock Text="FILES" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right" HorizontalAlignment="Right" Style="{StaticResource BtnSm}"
+                            Content="Add files" Click="OnConvertAdd" />
+                  </DockPanel>
+                  <TextBlock x:Name="ConvertEmpty" Style="{StaticResource HintText}" Margin="0,8,0,0"
+                             Text="Add several recordings and convert them all with one format — no timeline needed." />
+                  <StackPanel x:Name="ConvertFiles" Margin="0,8,0,0" />
+                </StackPanel>
+
+                <StackPanel Margin="0,18,0,0">
+                  <TextBlock Text="FORMAT" Style="{StaticResource SectionHeading}" />
+                  <controls:PresetPicker x:Name="ConvertPreset" Margin="0,8,0,0" />
+                </StackPanel>
+
+                <StackPanel Margin="0,18,0,0">
+                  <TextBlock Text="DESTINATION" Style="{StaticResource SectionHeading}" />
+                  <TextBlock Text="Folder" Style="{StaticResource DimText}" Margin="0,8,0,0" />
+                  <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="ConvertDirBox" Grid.Column="0" />
+                    <Button Grid.Column="1" Style="{StaticResource BtnSm}" Content="Browse"
+                            Margin="6,0,0,0" Click="OnConvertBrowse" />
+                  </Grid>
+                  <CheckBox x:Name="ConvertSubfolderBox" IsChecked="True" Margin="0,8,0,0"
+                            Content="Put results in a “converted” subfolder" />
+                </StackPanel>
+
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"
+                        Margin="0,18,0,0" Padding="0,12,0,0">
+                  <StackPanel>
+                    <TextBlock x:Name="ConvertSummary" Style="{StaticResource SmallText}" Text="0 files" />
+                    <CheckBox x:Name="ConvertStartBox" IsChecked="True" Margin="0,8,0,0"
+                              Content="Start processing immediately" />
+                    <Button x:Name="ConvertQueueButton" Style="{StaticResource BtnPrimary}" Height="36"
+                            Margin="0,10,0,0" Content="Add to queue" IsEnabled="False"
+                            Click="OnConvertQueue" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+              <!-- Join -->
+              <StackPanel x:Name="JoinView" Margin="12" Visibility="Collapsed">
+
+                <StackPanel>
+                  <DockPanel>
+                    <TextBlock Text="FILES TO JOIN" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right" HorizontalAlignment="Right" Style="{StaticResource BtnSm}"
+                            Content="Add files" Click="OnJoinAdd" />
+                  </DockPanel>
+                  <TextBlock Style="{StaticResource HintText}" Margin="0,8,0,0"
+                             Text="Order is top to bottom. Copy mode needs matching codecs and sizes; if they differ, use Encode mode and the frames are scaled to the first file." />
+                  <TextBlock x:Name="JoinEmpty" Style="{StaticResource MutedText}" Margin="0,8,0,0"
+                             Text="Nothing added yet." />
+                  <StackPanel x:Name="JoinFiles" Margin="0,6,0,0" />
+                </StackPanel>
+
+                <StackPanel Margin="0,18,0,0">
+                  <TextBlock Text="HOW TO JOIN" Style="{StaticResource SectionHeading}" />
+                  <Border Background="{DynamicResource Panel3}" BorderBrush="{DynamicResource Line}"
+                          BorderThickness="1" CornerRadius="7" Padding="2" Margin="0,8,0,0">
+                    <UniformGrid Columns="3">
+                      <Button x:Name="JoinAuto" Style="{StaticResource SegBtn}" Content="Auto" Tag="active"
+                              Click="OnJoinStrategy" />
+                      <Button x:Name="JoinCopy" Style="{StaticResource SegBtn}" Content="Copy"
+                              Click="OnJoinStrategy" />
+                      <Button x:Name="JoinEncode" Style="{StaticResource SegBtn}" Content="Re-encode"
+                              Click="OnJoinStrategy" />
+                    </UniformGrid>
+                  </Border>
+                  <TextBlock Style="{StaticResource HintText}" Margin="0,8,0,0"
+                             Text="Auto copies when the files match and re-encodes when they do not. Copy is instant and lossless." />
+                </StackPanel>
+
+                <StackPanel x:Name="JoinFormat" Margin="0,18,0,0">
+                  <TextBlock Text="FORMAT FOR RE-ENCODING" Style="{StaticResource SectionHeading}" />
+                  <controls:PresetPicker x:Name="JoinPreset" Margin="0,8,0,0" />
+                </StackPanel>
+
+                <StackPanel Margin="0,18,0,0">
+                  <TextBlock Text="OUTPUT" Style="{StaticResource SectionHeading}" />
+                  <TextBlock Text="File name" Style="{StaticResource DimText}" Margin="0,8,0,0" />
+                  <TextBox x:Name="JoinNameBox" Text="joined" Margin="0,4,0,0" />
+                  <TextBlock Text="Folder" Style="{StaticResource DimText}" Margin="0,8,0,0" />
+                  <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="JoinDirBox" Grid.Column="0" />
+                    <Button Grid.Column="1" Style="{StaticResource BtnSm}" Content="Browse"
+                            Margin="6,0,0,0" Click="OnJoinBrowse" />
+                  </Grid>
+                  <TextBlock x:Name="JoinExtHint" Style="{StaticResource HintText}" Margin="0,6,0,0" />
+                </StackPanel>
+
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"
+                        Margin="0,18,0,0" Padding="0,12,0,0">
+                  <StackPanel>
+                    <TextBlock x:Name="JoinSummary" Style="{StaticResource SmallText}" Text="0 files joined into one" />
+                    <CheckBox x:Name="JoinStartBox" IsChecked="True" Margin="0,8,0,0"
+                              Content="Start processing immediately" />
+                    <Button x:Name="JoinQueueButton" Style="{StaticResource BtnPrimary}" Height="36"
+                            Margin="0,10,0,0" Content="Add join to queue" IsEnabled="False"
+                            Click="OnJoinQueue" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+              <!-- Sync -->
+              <StackPanel x:Name="SyncView" Margin="12" Visibility="Collapsed">
+
+                <TextBlock Text="SOURCES" Style="{StaticResource SectionHeading}" />
+                <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="Merge a video from one export with audio from anywhere else. The video is always stream-copied, so only the audio is ever re-encoded." />
+
+                <TextBlock Text="Video" Style="{StaticResource MutedText}" Margin="0,10,0,0" />
+                <Grid Margin="0,4,0,0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="SyncVideoBox" Grid.Column="0" />
+                  <Button Grid.Column="1" Style="{StaticResource BtnSm}" Content="Browse"
+                          Margin="6,0,0,0" Click="OnSyncVideoBrowse" />
+                </Grid>
+
+                <TextBlock Text="Audio" Style="{StaticResource MutedText}" Margin="0,10,0,0" />
+                <Grid Margin="0,4,0,0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="SyncAudioBox" Grid.Column="0" />
+                  <Button Grid.Column="1" Style="{StaticResource BtnSm}" Content="Browse"
+                          Margin="6,0,0,0" Click="OnSyncAudioBrowse" />
+                </Grid>
+
+                <WrapPanel Margin="0,10,0,0">
+                  <Button x:Name="SyncCheckButton" Style="{StaticResource BtnSm}" Content="Check drift"
+                          Click="OnSyncCompare" />
+                  <Button x:Name="SyncUseCurrentButton" Style="{StaticResource BtnSm}" Content="Use current clip as video"
+                          Margin="6,0,0,0" Click="OnSyncUseCurrent" />
+                </WrapPanel>
+
+                <Border x:Name="SyncDriftCard" Visibility="Collapsed" Margin="0,12,0,0"
+                        Background="{DynamicResource Panel3}" BorderBrush="{DynamicResource Line}"
+                        BorderThickness="1" CornerRadius="7" Padding="10">
+                  <StackPanel>
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Grid.Column="0">
+                        <TextBlock Text="Video" Style="{StaticResource SmallText}" />
+                        <TextBlock x:Name="SyncVideoSpan" Style="{StaticResource MonoText}" Text="—" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1">
+                        <TextBlock Text="Audio" Style="{StaticResource SmallText}" />
+                        <TextBlock x:Name="SyncAudioSpan" Style="{StaticResource MonoText}" Text="—" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2">
+                        <TextBlock Text="Drift" Style="{StaticResource SmallText}" />
+                        <TextBlock x:Name="SyncDriftValue" Style="{StaticResource MonoText}" Text="—" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="3">
+                        <TextBlock Text="Rate" Style="{StaticResource SmallText}" />
+                        <TextBlock x:Name="SyncRateValue" Style="{StaticResource MonoText}" Text="—" />
+                      </StackPanel>
+                    </Grid>
+                    <TextBlock x:Name="SyncSuggestion" Style="{StaticResource HintText}"
+                               Margin="0,8,0,0" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+
+                <TextBlock Text="HOW TO LINE THEM UP" Style="{StaticResource SectionHeading}"
+                           Margin="0,18,0,0" />
+                <StackPanel Margin="0,6,0,0">
+                  <Button x:Name="SyncCopy" Style="{StaticResource ModeBtn}" Tag="active"
+                          Click="OnSyncMode">
+                    <StackPanel>
+                      <TextBlock x:Name="SyncCopyLabel" Text="Straight copy" Style="{StaticResource ModeLabel}" />
+                      <TextBlock Style="{StaticResource ModeBlurb}" Margin="0,2,0,0"
+                                 Text="Audio is copied untouched. Best when the lengths already match." />
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="SyncStretch" Style="{StaticResource ModeBtn}" Margin="0,5,0,0"
+                          Click="OnSyncMode">
+                    <StackPanel>
+                      <TextBlock x:Name="SyncStretchLabel" Text="Stretch audio" Style="{StaticResource ModeLabel}" />
+                      <TextBlock Style="{StaticResource ModeBlurb}" Margin="0,2,0,0"
+                                 Text="Resamples audio by a tiny ratio so long recordings stay in sync end to end." />
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="SyncTrim" Style="{StaticResource ModeBtn}" Margin="0,5,0,0"
+                          Click="OnSyncMode">
+                    <StackPanel>
+                      <TextBlock x:Name="SyncTrimLabel" Text="Trim to video" Style="{StaticResource ModeLabel}" />
+                      <TextBlock Style="{StaticResource ModeBlurb}" Margin="0,2,0,0"
+                                 Text="Cuts the audio tail at the last video frame." />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+
+                <Grid Margin="0,10,0,0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0">
+                    <TextBlock Text="Audio offset (seconds)" Style="{StaticResource MutedText}" />
+                    <TextBox x:Name="SyncOffsetBox" Text="0" Margin="0,4,0,0" Height="26" />
+                  </StackPanel>
+                  <StackPanel x:Name="SyncRatioRow" Grid.Column="2" Visibility="Collapsed">
+                    <TextBlock Text="Rate ratio" Style="{StaticResource MutedText}" />
+                    <TextBox x:Name="SyncRatioBox" Text="1" Margin="0,4,0,0" Height="26" />
+                  </StackPanel>
+                </Grid>
+                <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Text="Use the offset when audio starts early or late by a fixed amount (for example a constant lead-in). Use the rate ratio when the gap grows over time — that is the drift you get from separate exports on very long projects." />
+
+                <TextBlock Text="OUTPUT" Style="{StaticResource SectionHeading}" Margin="0,16,0,0" />
+                <Grid Margin="0,6,0,0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0">
+                    <TextBlock Text="Container" Style="{StaticResource MutedText}" />
+                    <ComboBox x:Name="SyncContainerBox" Margin="0,4,0,0" Height="26" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2">
+                    <TextBlock Text="File name" Style="{StaticResource MutedText}" />
+                    <TextBox x:Name="SyncNameBox" Margin="0,4,0,0" Height="26" />
+                  </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Folder" Style="{StaticResource MutedText}" Margin="0,10,0,0" />
+                <Grid Margin="0,4,0,0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="SyncDirBox" Grid.Column="0" />
+                  <Button Grid.Column="1" Style="{StaticResource BtnSm}" Content="Browse"
+                          Margin="6,0,0,0" Click="OnSyncBrowseDir" />
+                </Grid>
+                <CheckBox x:Name="SyncKeepBox" Margin="0,10,0,0"
+                          Content="Also keep the video’s original audio as a second track" />
+
+                <TextBlock x:Name="SyncError" Style="{StaticResource HintText}" Margin="0,8,0,0"
+                           Foreground="{DynamicResource Err}" Visibility="Collapsed" TextWrapping="Wrap" />
+
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"
+                        Margin="0,14,0,0" Padding="0,12,0,0">
+                  <StackPanel>
+                    <TextBlock x:Name="SyncSummary" Style="{StaticResource SmallText}" Text="No check run yet" />
+                    <Button x:Name="SyncQueueButton" Style="{StaticResource BtnPrimary}" Height="34"
+                            Margin="0,10,0,0" Content="Add merge to queue" Click="OnSyncQueue" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <!-- Not ported yet -->
+              <StackPanel x:Name="SoonView" Visibility="Collapsed" Margin="24,40,24,0">
+                <TextBlock x:Name="SoonTitle" Style="{StaticResource HeadingText}"
+                           HorizontalAlignment="Center" />
+                <TextBlock x:Name="SoonBody" Style="{StaticResource HintText}" Margin="0,8,0,0"
+                           TextAlignment="Center" />
+                <TextBlock Style="{StaticResource MutedText}" Margin="0,14,0,0" TextAlignment="Center"
+                           Text="Tracked in native/PARITY.md." FontSize="10.5" />
+              </StackPanel>
+            </Grid>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ============================================================= queue -->
+    <Border x:Name="QueuePanel" Grid.Row="2" Background="{DynamicResource Panel}"
+            BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
+      <StackPanel>
+        <DockPanel Margin="10,4,10,4">
+          <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+            <Button x:Name="QueueToggle" Style="{StaticResource BtnGhost}" Content="▾"
+                    Click="OnQueueToggle" Padding="4,0" ToolTip="Collapse queue" />
+            <TextBlock Text="Queue" FontSize="12" FontWeight="SemiBold" Margin="2,0,0,0"
+                       VerticalAlignment="Center" />
+            <Border x:Name="QueueBadge" Background="{DynamicResource Panel3}"
+                    BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="9"
+                    Padding="7,1,7,1" Margin="8,0,0,0" VerticalAlignment="Center">
+              <TextBlock x:Name="QueueBadgeText" Text="idle" FontSize="9.5"
+                         Foreground="{DynamicResource Muted}" />
+            </Border>
+            <TextBlock x:Name="QueueStats" Style="{StaticResource MutedText}" Margin="8,0,0,0"
+                       VerticalAlignment="Center" Text="0 waiting · 0 finished" />
+          </StackPanel>
+
+          <StackPanel x:Name="QueueActions" Orientation="Horizontal" HorizontalAlignment="Right"
+                      VerticalAlignment="Center">
+            <Border Background="{DynamicResource Panel3}" BorderBrush="{DynamicResource Line}"
+                    BorderThickness="1" CornerRadius="7" Height="26" Padding="2,0"
+                    ToolTip="How many jobs run at the same time">
+              <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource IconBtn}" Content="−" Width="22" Height="22" Padding="0"
+                        Click="OnConcurrencyDown" />
+                <TextBlock x:Name="QueueConcurrencyLabel" Text="1" Width="20" TextAlignment="Center"
+                           VerticalAlignment="Center" FontSize="11" />
+                <Button Style="{StaticResource IconBtn}" Content="+" Width="22" Height="22" Padding="0"
+                        Click="OnConcurrencyUp" />
+              </StackPanel>
+            </Border>
+            <Button x:Name="QueueRunButton" Style="{StaticResource BtnSmPrimary}" Content="Start" Margin="8,0,0,0"
+                    Click="OnQueueRun" />
+            <Button x:Name="QueueCancelAllButton" Style="{StaticResource BtnSm}" Content="Cancel all"
+                    Margin="6,0,0,0" Click="OnQueueCancelAll" />
+            <Button x:Name="QueueClearButton" Style="{StaticResource BtnSm}" Content="Clear finished"
+                    Margin="6,0,0,0" Click="OnQueueClear" />
+          </StackPanel>
+        </DockPanel>
+
+        <!-- A job that was running when the app closed is not retried behind the
+             user's back; the strip says how many there are and offers to run them. -->
+        <Border x:Name="QueueResumeBar" Visibility="Collapsed" Background="{DynamicResource Panel2}"
+                BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,1" Padding="10,5">
+          <DockPanel>
+            <Button x:Name="QueueResumeButton" DockPanel.Dock="Right" Style="{StaticResource BtnSm}"
+                    Content="Run it again" Click="OnQueueResume" />
+            <TextBlock x:Name="QueueResumeText" Style="{StaticResource MutedText}"
+                       VerticalAlignment="Center" TextWrapping="Wrap" />
+          </DockPanel>
+        </Border>
+
+        <!-- One row at a time: the player keeps its height and the list scrolls. -->
+        <ScrollViewer x:Name="QueueScroll" MaxHeight="66" VerticalScrollBarVisibility="Auto"
+                      PreviewMouseWheel="OnQueueWheel" Margin="0,0,0,4">
+          <StackPanel x:Name="QueueItems" />
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
+
+    <!-- modal backdrop: the `.modal-backdrop` overlay from styles.css -->
+    <Grid x:Name="ModalLayer" Grid.RowSpan="3" Background="#AD040507" Visibility="Collapsed"
+          Panel.ZIndex="100" MouseLeftButtonDown="OnModalBackdrop">
+      <ContentControl x:Name="ModalHost" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Grid>
+
+    <!-- toast -->
+    <Border x:Name="ToastHost" Grid.RowSpan="3" Background="#FF232833" BorderBrush="#FF333B48"
+            BorderThickness="1" CornerRadius="20" Padding="16,9" HorizontalAlignment="Center"
+            VerticalAlignment="Bottom" Margin="0,0,0,26" Visibility="Collapsed"
+            Panel.ZIndex="80" IsHitTestVisible="False" MaxWidth="640">
+      <controls:StatusTextBlock x:Name="FooterLabel" Status="Ready" Foreground="{DynamicResource Text}"
+                                FontSize="12" TextWrapping="Wrap" />
+    </Border>
+  </Grid>
+</Window>

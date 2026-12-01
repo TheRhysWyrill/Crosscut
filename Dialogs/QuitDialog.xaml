@@ -1,0 +1,60 @@
+<UserControl x:Class="CrossCut.Dialogs.QuitDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="430">
+  <Border Style="{StaticResource ModalCard}">
+    <StackPanel>
+
+      <StackPanel Margin="20,22,20,18" HorizontalAlignment="Center">
+        <Border Width="42" Height="42" CornerRadius="12" Background="{DynamicResource AccentGradient}"
+                HorizontalAlignment="Center">
+          <TextBlock x:Name="Mark" Text="✕" TextAlignment="Center" FontWeight="Bold" FontSize="19"
+                     Foreground="{DynamicResource AccentInk}" HorizontalAlignment="Center"
+                     VerticalAlignment="Center" />
+        </Border>
+
+        <TextBlock x:Name="Title" Text="Thanks for using CrossCut" FontSize="16" FontWeight="SemiBold"
+                   HorizontalAlignment="Center" Margin="0,12,0,0" TextAlignment="Center" />
+
+        <TextBlock x:Name="Message" Style="{StaticResource MutedText}" Margin="0,10,0,0"
+                   TextAlignment="Center" TextWrapping="Wrap" MaxWidth="330" LineHeight="16.5"
+                   Visibility="Collapsed" />
+
+        <TextBlock x:Name="Keeps" Style="{StaticResource MutedText}" Margin="0,8,0,0"
+                   TextAlignment="Center" TextWrapping="Wrap" MaxWidth="330" LineHeight="16.5"
+                   Visibility="Collapsed"
+                   Text="Nothing is lost: the queue is saved, and the next launch offers to pick it up again." />
+
+        <Border x:Name="DonateCard" Visibility="Collapsed" Background="{DynamicResource Panel2}"
+                BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="9"
+                Padding="12" Margin="0,14,0,0" HorizontalAlignment="Center">
+          <StackPanel>
+            <TextBlock Text="FREE, AND STAYING THAT WAY" FontSize="10" Foreground="{DynamicResource Muted}"
+                       HorizontalAlignment="Center" />
+            <Border Background="White" CornerRadius="7" Padding="7" Margin="0,8,0,0"
+                    HorizontalAlignment="Center">
+              <Image Source="pack://application:,,,/Assets/donate-qr.png" Width="176" Height="176"
+                     Stretch="Uniform" />
+            </Border>
+            <TextBlock Text="Scan with your phone" Style="{StaticResource MutedText}"
+                       HorizontalAlignment="Center" Margin="0,8,0,0" />
+            <Button Style="{StaticResource BtnSm}" Content="Donate via PayPal" Margin="0,8,0,0"
+                    HorizontalAlignment="Center" Click="OnDonate" />
+            <CheckBox x:Name="HideQuitPrompt" Content="Don't show this again" Margin="0,10,0,0"
+                      HorizontalAlignment="Center" Foreground="{DynamicResource Muted}" FontSize="11.5" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <Border Style="{StaticResource ModalFoot}">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+          <Button x:Name="CancelButton" Style="{StaticResource Btn}" Content="Keep editing"
+                  Click="OnCancel" Margin="0,0,8,0" IsDefault="True" />
+          <Button x:Name="QuitButton" Style="{StaticResource BtnPrimary}" Content="Close CrossCut"
+                  Click="OnQuit" />
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </Border>
+</UserControl>
