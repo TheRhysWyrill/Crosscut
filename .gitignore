@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+installer/publish/
+installer/*.msi
+installer/*.wixpdb
+
+# Downloaded at build time; too large to commit
+vendor/
+
+# Local state: settings, projects, queue and caches live beside the exe
+data/
+
+# Tooling
+.freebuff/
+.cloud-attachments/
+*.log

@@ -1,0 +1,101 @@
+<UserControl x:Class="CrossCut.Controls.PresetPicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CrossCut.Controls">
+  <StackPanel>
+
+    <ComboBox x:Name="FormatBox" Height="26"
+              SelectionChanged="OnFormatChanged">
+      <ComboBox.GroupStyle>
+        <GroupStyle>
+          <GroupStyle.HeaderTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Name}" Style="{StaticResource SectionHeading}"
+                         Margin="7,5,0,2" />
+            </DataTemplate>
+          </GroupStyle.HeaderTemplate>
+        </GroupStyle>
+      </ComboBox.GroupStyle>
+    </ComboBox>
+
+    <TextBlock x:Name="Note" Style="{StaticResource HintText}" Margin="0,6,0,0"
+               TextWrapping="Wrap" Text="" />
+
+    <Grid x:Name="ResolutionRow" Margin="0,10,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="10" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0">
+        <TextBlock Text="Resolution" Style="{StaticResource MutedText}" />
+        <ComboBox x:Name="ScaleBox" Margin="0,4,0,0" Height="26"
+                  SelectionChanged="OnOptionChanged" />
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <TextBlock Text="Frame rate" Style="{StaticResource MutedText}" />
+        <ComboBox x:Name="FpsBox" Margin="0,4,0,0" Height="26"
+                  SelectionChanged="OnOptionChanged" />
+      </StackPanel>
+    </Grid>
+
+    <StackPanel x:Name="QualityRow" Margin="0,10,0,0">
+      <DockPanel>
+        <TextBlock x:Name="QualityLabel" Style="{StaticResource MutedText}" Text="Quality" />
+        <TextBlock x:Name="QualityValue" Style="{StaticResource MonoText}"
+                   HorizontalAlignment="Right" Text="" />
+      </DockPanel>
+      <Slider x:Name="QualitySlider" Margin="0,4,0,0" IsSnapToTickEnabled="True"
+              ValueChanged="OnQualitySlid" />
+      <StackPanel x:Name="SpeedRow" Margin="0,10,0,0">
+        <TextBlock Text="Encoder speed" Style="{StaticResource MutedText}" />
+        <ComboBox x:Name="SpeedBox" Margin="0,4,0,0" Height="26"
+                  SelectionChanged="OnOptionChanged" />
+      </StackPanel>
+    </StackPanel>
+
+    <StackPanel x:Name="SizeRow" Margin="0,10,0,0">
+      <DockPanel>
+        <TextBlock Text="Width" Style="{StaticResource MutedText}" />
+        <TextBlock x:Name="WidthValue" Style="{StaticResource MonoText}"
+                   HorizontalAlignment="Right" Text="" />
+      </DockPanel>
+      <Slider x:Name="WidthSlider" Margin="0,4,0,0" Minimum="160" Maximum="1280"
+              TickFrequency="20" IsSnapToTickEnabled="True" ValueChanged="OnWidthSlid" />
+    </StackPanel>
+
+    <StackPanel x:Name="ProresRow" Margin="0,10,0,0">
+      <TextBlock Text="ProRes profile" Style="{StaticResource MutedText}" />
+      <ComboBox x:Name="ProresBox" Margin="0,4,0,0" Height="26"
+                SelectionChanged="OnOptionChanged" />
+    </StackPanel>
+
+    <StackPanel x:Name="EncoderRow" Margin="0,10,0,0">
+      <TextBlock Text="Encoder" Style="{StaticResource MutedText}" />
+      <ComboBox x:Name="HardwareBox" Margin="0,4,0,0" Height="26"
+                SelectionChanged="OnOptionChanged" />
+    </StackPanel>
+
+    <Grid x:Name="AudioRow" Margin="0,10,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="10" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0">
+        <TextBlock Text="Audio bitrate" Style="{StaticResource MutedText}" />
+        <ComboBox x:Name="BitrateBox" Margin="0,4,0,0" Height="26"
+                  SelectionChanged="OnOptionChanged" />
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <TextBlock Text="Audio stream" Style="{StaticResource MutedText}" />
+        <ComboBox x:Name="AudioModeBox" Margin="0,4,0,0" Height="26"
+                  SelectionChanged="OnOptionChanged" />
+      </StackPanel>
+    </Grid>
+
+    <CheckBox x:Name="LoudnormBox" Content="Normalise loudness to -16 LUFS"
+              Margin="0,10,0,0" Checked="OnOptionChanged" Unchecked="OnOptionChanged" />
+
+  </StackPanel>
+</UserControl>
