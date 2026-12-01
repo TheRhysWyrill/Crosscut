@@ -1,0 +1,73 @@
+<UserControl x:Class="CrossCut.Dialogs.AboutDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="800">
+  <Border Style="{StaticResource ModalCard}">
+    <DockPanel>
+
+      <Border DockPanel.Dock="Top" Padding="16,13" BorderBrush="{DynamicResource Line}"
+              BorderThickness="0,0,0,1">
+        <DockPanel>
+          <Button Style="{StaticResource IconBtn}" Content="✕" DockPanel.Dock="Right"
+                  VerticalAlignment="Top" Click="OnClose" ToolTip="Close (Esc)" />
+          <StackPanel Margin="0,0,12,0">
+            <TextBlock Text="CrossCut" Style="{StaticResource HeadingText}" FontSize="14" />
+            <TextBlock x:Name="VersionText" Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <Border DockPanel.Dock="Bottom" Style="{StaticResource ModalFoot}">
+        <Button Style="{StaticResource BtnPrimary}" Content="Close" HorizontalAlignment="Right"
+                Click="OnClose" />
+      </Border>
+
+      <ScrollViewer MaxHeight="600" VerticalScrollBarVisibility="Auto">
+        <Grid Margin="16,14">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="200" />
+          </Grid.ColumnDefinitions>
+
+          <StackPanel Grid.Column="0" Margin="0,0,22,0">
+            <TextBlock TextWrapping="Wrap" LineHeight="19"
+                       Text="CrossCut is a lightweight desktop video editor built for speed. It opens instantly, sips memory and disk space, and still handles files that make a full editing suite crawl: lossless cuts, multi-file joins, batch encoding and analysis in one window." />
+            <StackPanel x:Name="Bullets" Margin="0,12,0,0" />
+            <TextBlock Style="{StaticResource SmallText}" Margin="0,12,0,0"
+                       Text="CrossCut is made by Rhys Wyrill." />
+            <TextBlock x:Name="FfmpegText" Style="{StaticResource SmallText}" Margin="0,8,0,0"
+                       TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+              <Button x:Name="UpdateButton" Style="{StaticResource BtnSm}" Content="Check for updates"
+                      Click="OnUpdateButton" />
+              <TextBlock x:Name="UpdateText" Style="{StaticResource SmallText}" Margin="8,0,0,0"
+                         VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="300" />
+            </StackPanel>
+          </StackPanel>
+
+          <Border Grid.Column="1" Background="{DynamicResource Panel2}" BorderBrush="{DynamicResource Line}"
+                  BorderThickness="1" CornerRadius="9" Padding="12" VerticalAlignment="Top">
+            <StackPanel>
+              <TextBlock Text="FREE, AND STAYING THAT WAY" FontSize="10"
+                         Foreground="{DynamicResource Muted}" HorizontalAlignment="Center"
+                         TextAlignment="Center" TextWrapping="Wrap" />
+              <Border Background="White" CornerRadius="7" Padding="6" Margin="0,8,0,0"
+                      HorizontalAlignment="Center">
+                <!-- 160 + the 6px padding fits the 176px the card's column
+                     leaves after its own padding; any wider and the quiet
+                     zone is clipped. -->
+                <Image Source="pack://application:,,,/Assets/donate-qr.png" Width="160" Height="160"
+                       Stretch="Uniform" />
+              </Border>
+              <TextBlock Text="Scan with your phone" Style="{StaticResource MutedText}"
+                         HorizontalAlignment="Center" Margin="0,8,0,0" />
+              <Button x:Name="DonateButton" Style="{StaticResource Btn}" Content="Donate via Ko-fi"
+                      Margin="0,8,0,0" HorizontalAlignment="Center" Click="OnDonate" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </ScrollViewer>
+
+    </DockPanel>
+  </Border>
+</UserControl>

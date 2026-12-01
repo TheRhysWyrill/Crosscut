@@ -1,0 +1,127 @@
+<UserControl x:Class="CrossCut.Dialogs.SettingsDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="560">
+  <Border Style="{StaticResource ModalCard}">
+    <DockPanel>
+
+      <Border DockPanel.Dock="Top" Padding="16,13" BorderBrush="{DynamicResource Line}"
+              BorderThickness="0,0,0,1">
+        <DockPanel>
+          <Button Style="{StaticResource IconBtn}" Content="✕" DockPanel.Dock="Right"
+                  VerticalAlignment="Top" Click="OnCancel" ToolTip="Close (Esc)" />
+          <TextBlock Text="Settings" Style="{StaticResource HeadingText}" FontSize="14"
+                     VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+
+      <Border DockPanel.Dock="Bottom" Style="{StaticResource ModalFoot}">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button Style="{StaticResource BtnGhost}" Content="Cancel" Click="OnCancel" />
+          <Button Style="{StaticResource BtnPrimary}" Content="Save" Margin="8,0,0,0" Click="OnSave" />
+        </StackPanel>
+      </Border>
+
+      <ScrollViewer MaxHeight="660" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16,14">
+
+          <TextBlock Text="FFMPEG" Style="{StaticResource SectionHeading}" />
+          <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0"
+                     Text="FFmpeg does all the cutting and encoding, and a full build ships with CrossCut, so nothing needs installing. If the bundled copy ever goes missing, CrossCut falls back to the folder below, then PATH." />
+
+          <Grid Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="FfmpegBox" Grid.Column="0" />
+            <Button Grid.Column="1" Style="{StaticResource BtnSm}" Content="Browse" Margin="6,0,0,0"
+                    Click="OnBrowseFfmpeg" />
+            <Button Grid.Column="2" Style="{StaticResource BtnSm}" Content="Re-scan" Margin="6,0,0,0"
+                    Click="OnRescan" />
+          </Grid>
+
+          <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+            <Button x:Name="FfCheckButton" Style="{StaticResource BtnSm}" Content="Check for a newer FFmpeg"
+                    Click="OnCheckFfmpegUpdate" />
+            <Button x:Name="FfUpdateButton" Style="{StaticResource BtnPrimary}" Height="26" Padding="10,0"
+                    Content="Update" Margin="6,0,0,0" Visibility="Collapsed" Click="OnStartFfmpegUpdate" />
+          </StackPanel>
+          <TextBlock x:Name="FfUpdateText" Style="{StaticResource SmallText}" Margin="0,6,0,0"
+                     TextWrapping="Wrap" />
+
+          <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0"
+                     Text="A refresh is unpacked into your app data folder and used from the next job onward. The copy inside the installer is left alone, so reinstalling never undoes it." />
+
+          <Border x:Name="ToolBox" Style="{StaticResource StatusBox}" Margin="0,8,0,0">
+            <StackPanel>
+              <TextBlock x:Name="ToolStatus" FontSize="11.5" Foreground="{DynamicResource Dim}"
+                         TextWrapping="Wrap" />
+              <TextBlock x:Name="ToolPath" Style="{StaticResource MonoText}" Margin="0,4,0,0"
+                         TextWrapping="Wrap" />
+              <StackPanel x:Name="ToolTags" Orientation="Horizontal" Margin="0,6,0,0" />
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="EXPORTS" Style="{StaticResource SectionHeading}" Margin="0,18,0,0" />
+
+          <TextBlock Text="Default output folder" Style="{StaticResource MutedText}" Margin="0,8,0,0" />
+          <Grid Margin="0,4,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="OutDirBox" Grid.Column="0" />
+            <Button Grid.Column="1" Style="{StaticResource BtnSm}" Content="Browse" Margin="6,0,0,0"
+                    Click="OnBrowseOutDir" />
+          </Grid>
+
+          <TextBlock Text="Parallel jobs" Style="{StaticResource MutedText}" Margin="0,10,0,0" />
+          <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+            <TextBox x:Name="ConcurrencyBox" Width="54" TextAlignment="Center" Text="1" />
+            <TextBlock Text="How many export jobs can run at the same time." Style="{StaticResource MutedText}"
+                       Margin="8,0,0,0" VerticalAlignment="Center" />
+          </StackPanel>
+
+          <TextBlock Text="APPEARANCE" Style="{StaticResource SectionHeading}" Margin="0,18,0,0" />
+          <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0"
+                     Text="Colour of the main buttons, the app mark and the timeline scrollbar." />
+          <WrapPanel x:Name="Swatches" Margin="0,8,0,0" />
+
+          <TextBlock Text="PROJECTS" Style="{StaticResource SectionHeading}" Margin="0,18,0,0" />
+          <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0"
+                     Text="Saved projects and the batch list are read from this folder. Leave it empty to use the app data folder." />
+
+          <TextBlock Text="Project folder" Style="{StaticResource MutedText}" Margin="0,8,0,0" />
+          <Grid Margin="0,4,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="ProjectsDirBox" Grid.Column="0" />
+            <Button Grid.Column="1" Style="{StaticResource BtnSm}" Content="Browse" Margin="6,0,0,0"
+                    Click="OnBrowseProjects" />
+            <Button Grid.Column="2" Style="{StaticResource BtnSm}" Content="Default" Margin="6,0,0,0"
+                    Click="OnDefaultProjects" />
+          </Grid>
+          <TextBlock x:Name="ProjectsResolved" Style="{StaticResource MonoText}" Margin="0,6,0,0"
+                     TextWrapping="Wrap" />
+
+          <CheckBox x:Name="ReopenCheck" Content="Reopen the last project on launch" Margin="0,10,0,0" />
+          <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0"
+                     Text="Off by default, so CrossCut starts on an empty timeline. When on, the project you had open comes back with its cuts and export settings." />
+
+          <TextBlock Text="WHERE THINGS LIVE" Style="{StaticResource SectionHeading}" Margin="0,18,0,0" />
+          <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0"
+                     Text="Settings, queue state and preview caches are stored per user. Cutting never modifies your source files." />
+          <TextBlock x:Name="WhereText" Style="{StaticResource MonoText}" Margin="0,6,0,0"
+                     TextWrapping="Wrap" />
+
+        </StackPanel>
+      </ScrollViewer>
+
+    </DockPanel>
+  </Border>
+</UserControl>

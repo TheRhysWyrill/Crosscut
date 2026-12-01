@@ -1,0 +1,89 @@
+name: Release
+
+# Every push to main builds the MSI on a clean runner and, when the build
+# passes, publishes it as a release tagged with the version in CrossCut.csproj.
+# The tag is moved to the commit that passed, so the download always matches the
+# code that was tested. A pushed v* tag still builds and publishes that tag.
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Install WiX
+        # WiX 5 is the last plain-MIT release; v6 and v7 require a paid
+        # maintenance-fee EULA to build anything.
+        run: dotnet tool install --global wix --version 5.*
+
+      - name: Download FFmpeg
+        shell: pwsh
+        run: ./installer/fetch-ffmpeg.ps1
+
+      - name: Build installer
+        shell: pwsh
+        run: ./installer/build.ps1
+
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Get-FileHash installer\CrossCut-*-x64.msi -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
+            Set-Content installer\SHA256SUMS.txt
+          Get-Content installer\SHA256SUMS.txt
+
+      - name: Release tag
+        id: release
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path CrossCut.csproj -Pattern '<Version>([^<]+)</Version>').Matches[0].Groups[1].Value
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "v$version" }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: crosscut-installer
+          path: |
+            installer/CrossCut-*-x64.msi
+            installer/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Point the release tag at this commit
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          git tag -f "$TAG" "$GITHUB_SHA"
+          git push -f origin "refs/tags/$TAG"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release.outputs.tag }}
+          name: CrossCut ${{ steps.release.outputs.tag }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: |
+            installer/CrossCut-*-x64.msi
+            installer/SHA256SUMS.txt
